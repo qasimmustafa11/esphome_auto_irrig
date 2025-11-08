@@ -1,0 +1,30 @@
+esphome:
+  name: soil-sensor1
+
+esp32:
+  board: denky32
+  framework:
+    type: esp-idf
+
+# Enable logging
+logger:
+
+# Enable Home Assistant API
+api:
+  password: ""
+
+ota:
+  - platform: esphome
+    password: ""
+
+wifi:
+  ssid: "Qasim's 2.4"
+  password: "0627923882"
+
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    ssid: "Soil-Sensor1 Fallback Hotspot"
+    password: "LYtYVnuII08O"
+
+captive_portal:
+    
