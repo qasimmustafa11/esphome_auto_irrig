@@ -46,7 +46,7 @@ captive_portal:
 
 sensor:
   - platform: adc
-    name: "Snake plant moisture"
+    name: "Soil-moisture"
     id: soil_moisture
     pin: GPIO33
     raw: true              # report raw ADC counts (0-4095) so the calibration below works
