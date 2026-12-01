@@ -8,6 +8,8 @@ esp32:
 
 # Enable logging
 logger:
+  level: DEBUG
+  baud_rate: 115200
 
 # Enable Home Assistant API
 api:
@@ -27,4 +29,63 @@ wifi:
     password: "LYtYVnuII08O"
 
 captive_portal:
-    
+
+# Test: blink onboard LED (GPIO2) every 500 ms
+# output:
+#   - platform: gpio
+#     pin: GPIO2
+#     id: onboard_led
+#
+# interval:
+#   - interval: 500ms
+#     then:
+#       - lambda: |-
+#           static bool led_on = false;
+#           led_on = !led_on;
+#           id(onboard_led).set_state(led_on);
+
+sensor:
+  - platform: adc
+    name: "Snake plant moisture"
+    id: soil_moisture
+    pin: GPIO33
+    raw: true              # report raw ADC counts (0-4095) so the calibration below works
+    attenuation: 12db
+    unit_of_measurement: "%"
+    accuracy_decimals: 1
+    update_interval: 500ms
+    filters:
+      # 2610 = dry (in air), 1000 = wet (in water)
+      - lambda: |-
+          ESP_LOGD("soil", "Raw ADC: %.0f", x);
+          return (2610.0 - x) / (2610.0 - 1000.0) * 100.0;
+      - clamp:
+          min_value: 0
+          max_value: 100
+    on_value_range:
+      - below: 50.0
+        then:
+          - script.execute: run_pump
+
+switch:
+  - platform: gpio
+    id: pump
+    pin:
+      number: GPIO2
+      inverted: false      # Set to true if using an active-low relay module
+    restore_mode: ALWAYS_OFF
+
+script:
+  - id: run_pump
+    mode: single
+    then:
+      - switch.turn_on: pump
+      - delay: 5s
+      - switch.turn_off: pump
+
+button:
+  - platform: template
+    name: "Run Pump"
+    icon: "mdi:water-pump"
+    on_press:
+      - script.execute: run_pump
